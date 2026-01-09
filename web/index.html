@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gono Meta Studio</title>
+    <link rel="icon" type="image/png" href="new-favicon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-300 h-screen w-screen overflow-hidden flex flex-col">
+
+    <!-- Header (Common) -->
+    <header
+        class="h-[54px] bg-slate-900/80 backdrop-blur border-b border-slate-800/50 flex items-center justify-between px-4 shrink-0 z-30 relative">
+        <!-- Left: Logo -->
+        <div class="flex items-center gap-3">
+            <a href="/" onclick="location.reload(); return false;" class="flex items-center gap-3 group cursor-pointer">
+                <img src="Gono-Meta-Studio.png" alt="Logo"
+                    class="w-12 h-12 rounded-lg object-contain group-hover:opacity-80 transition-opacity">
+                <h1 class="font-bold text-base text-white tracking-wide font-['Inter']">GONO META STUDIO</h1>
+            </a>
+        </div>
+
+        <!-- Center: File Name (Clickable) -->
+        <div class="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 group cursor-pointer"
+            title="Double click to rename">
+            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-blue-400 transition-colors" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                </path>
+            </svg>
+            <span id="headerFileName"
+                class="text-xs font-medium text-slate-400 group-hover:text-white transition-colors max-w-[200px] truncate">
+                Gono Meta Studio
+            </span>
+        </div>
+
+        <!-- Right: Actions & Settings -->
+        <div class="flex items-center gap-4">
+            <div id="connectionStatus"
+                class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 bg-slate-800/50 px-2.5 py-1 rounded-full border border-slate-700/50 transition-colors">
+                <div id="statusDot" class="w-2 h-2 rounded-full bg-slate-600 shadow-[0_0_5px_rgba(71,85,105,0.5)]">
+                </div>
+                <span id="statusText">NO API</span>
+            </div>
+
+            <div class="w-px h-5 bg-slate-800"></div>
+
+            <button id="settingsBtn" onclick="toggleSettingsModal()"
+                class="text-slate-400 hover:text-white p-2 hover:bg-slate-800 rounded-lg transition-all hover:rotate-90 duration-500"
+                title="Cài đặt">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                    </path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Upload Section -->
+    <section id="uploadSection" class="flex-1 flex flex-col items-center justify-center p-4">
+        <div id="uploadArea"
+            class="w-full max-w-2xl h-80 border-2 border-dashed border-slate-700 rounded-xl bg-slate-900/50 flex flex-col items-center justify-center cursor-pointer hover:border-yellow-500/50 hover:bg-slate-900 transition-all group">
+            <div
+                class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    class="text-slate-400 group-hover:text-yellow-400">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17,8 12,3 7,8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+            </div>
+            <h2 class="text-xl font-semibold text-white mb-2">Kéo thả ảnh vào đây</h2>
+            <p class="text-slate-400 text-sm">hoặc click để chọn file (Hỗ trợ nhiều ảnh)</p>
+            <p class="text-slate-500 text-xs mt-4">JPG, PNG, WebP</p>
+        </div>
+
+        <!-- Feature Grid (New) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-left mt-8 w-full max-w-2xl">
+            <div
+                class="p-4 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-purple-500/50 group transition-all">
+                <div class="text-purple-400 mb-2 group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-bold text-slate-200">Upscayl AI</h3>
+                <p class="text-xs text-slate-500 mt-1">Làm nét ảnh mờ, x4 độ phân giải với Real-ESRGAN.</p>
+            </div>
+
+            <div
+                class="p-4 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-yellow-500/30 transition-colors">
+                <div class="text-yellow-400 mb-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-bold text-slate-200">Gemini Metadata</h3>
+                <p class="text-xs text-slate-500 mt-1">Tự động viết Title, Alt Text chuẩn SEO trong 3s.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/40 border border-slate-800 transition-colors opacity-50">
+                <div class="text-blue-400 mb-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-bold text-slate-200">Batch Export</h3>
+                <p class="text-xs text-slate-500 mt-1">Xuất hàng loạt ảnh, tự động đổi tên SEO.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/40 border border-slate-800 transition-colors opacity-50">
+                <div class="text-green-400 mb-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-sm font-bold text-slate-200">Privacy First</h3>
+                <p class="text-xs text-slate-500 mt-1">Xử lý tại local, API Key của bạn an toàn tuyệt đối.</p>
+            </div>
+        </div>
+
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
+
+
+    </section>
+
+    <!-- Editor Section (Hidden by default) -->
+    <div id="editorSection" class="flex-1 flex overflow-hidden hidden">
+
+        <!-- Sidebar Left -->
+        <aside id="leftSidebar" class="bg-slate-900 border-r border-slate-800 flex flex-col shrink-0"
+            style="width: 240px; min-width: 180px; max-width: 400px;">
+            <div class="p-2 border-b border-slate-800 flex justify-between items-center">
+                <span class="text-xs font-medium text-slate-400">FILES (<span id="imageCount">0</span>)</span>
+                <button id="addMoreImages" class="text-xs text-blue-400 hover:text-blue-300 font-medium">+ Thêm</button>
+            </div>
+
+            <div id="thumbnailList" class="flex-1 overflow-y-auto p-2 space-y-1">
+                <!-- Thumbnails rendered by JS -->
+            </div>
+
+            <div class="p-2 border-t border-slate-800 space-y-1">
+                <button id="clearAllImages"
+                    onclick="if(typeof clearAll === 'function' && confirm('Bạn có chắc muốn xóa tất cả ảnh?')) clearAll();"
+                    class="w-full text-xs bg-slate-800 hover:bg-red-900/30 text-red-400 py-1.5 rounded font-medium">
+                    Xóa tất cả ảnh</button>
+                <button id="clearAllMetadata"
+                    onclick="if(typeof clearAllMetadataFn === 'function' && confirm('⚠️ Xóa metadata của TẤT CẢ ảnh?')) clearAllMetadataFn();"
+                    class="w-full text-xs bg-slate-800 hover:bg-orange-900/30 text-orange-400 py-1.5 rounded font-medium">
+                    Xóa METADATA tất cả</button>
+
+
+            </div>
+        </aside>
+
+        <!-- Resize Handle 1 (Left) -->
+        <div class="resize-handle" id="resizeHandleLeft" data-target="leftSidebar"
+            style="width: 8px; cursor: col-resize; background: rgba(100, 116, 139, 0.4); flex-shrink: 0; transition: background 0.15s;">
+        </div>
+
+        <!-- Main Preview -->
+        <main id="mainPreview" class="flex-1 bg-black flex flex-col relative min-w-0">
+            <!-- Global Progress Bar -->
+            <div id="globalProgressBar" class="absolute top-0 left-0 w-full h-1 bg-slate-800 z-50 hidden">
+                <div id="globalProgressFill"
+                    class="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300 ease-out"
+                    style="width: 0%"></div>
+            </div>
+
+            <div id="previewContainer"
+                class="flex-1 flex items-center justify-center p-4 overflow-hidden bg-black bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-slate-900 to-black relative select-none">
+
+                <!-- Standard Preview (shown normally) -->
+                <img id="previewImage" src=""
+                    class="max-w-full max-h-full object-contain shadow-2xl border border-slate-800">
+
+                <!-- Upscayl Comparison Container (hidden by default, shown after upscayl) -->
+                <div id="upscaylComparisonContainer" class="absolute inset-0 hidden">
+                    <!-- Labels -->
+                    <div
+                        class="absolute top-4 left-4 z-30 bg-purple-900/80 backdrop-blur px-3 py-1 rounded-lg text-sm font-bold text-purple-300 border border-purple-700">
+                        ⚡ Upscaled
+                    </div>
+                    <div
+                        class="absolute top-4 right-4 z-30 bg-slate-900/80 backdrop-blur px-3 py-1 rounded-lg text-sm font-bold text-slate-300 border border-slate-700">
+                        Original
+                    </div>
+
+                    <!-- Comparison Images -->
+                    <div class="relative w-full h-full flex items-center justify-center overflow-hidden">
+                        <!-- Original Image (background - shows on right side) -->
+                        <img id="upscaylOriginalImage" src="" class="absolute max-w-full max-h-full object-contain">
+
+                        <!-- Upscaled Image (clipped - shows on left side) -->
+                        <div id="upscaylClipContainer" class="absolute inset-0 overflow-hidden"
+                            style="clip-path: inset(0 50% 0 0);">
+                            <img id="upscaylEnhancedImage" src=""
+                                class="absolute max-w-full max-h-full object-contain left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                        </div>
+
+                        <!-- Slider Handle -->
+                        <div id="upscaylSliderHandle"
+                            class="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize z-40 flex items-center justify-center shadow-lg"
+                            style="left: 50%;">
+                            <div
+                                class="w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center cursor-ew-resize">
+                                <svg class="w-4 h-4 text-slate-700" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Controls -->
+                    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-3 z-50">
+                        <button id="useUpscaledBtn"
+                            class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-lg">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Dùng ảnh Upscaled
+                        </button>
+                        <button id="cancelUpscaylBtn"
+                            class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-lg">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            Dùng ảnh gốc
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Toolbar -->
+            <div id="previewToolbar"
+                class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 rounded-full px-4 py-2 flex items-center gap-4 shadow-2xl z-20 transition-all duration-300 hover:bg-slate-900/95 hover:scale-105 group">
+
+                <!-- Image Info (LEFT) -->
+                <div class="flex items-center gap-2 text-[10px] text-slate-400 font-mono">
+                    <span id="imageResolution">0 x 0</span>
+                    <span class="text-slate-600">•</span>
+                    <span id="imageSize">0 KB</span>
+                    <span id="upscaledBadge"
+                        class="text-yellow-400 font-bold hidden bg-yellow-400/10 px-1.5 py-0.5 rounded border border-yellow-400/20">⚡
+                        HD</span>
+                </div>
+
+                <!-- Hidden elements kept for logic -->
+                <span id="fileName" class="hidden"></span>
+                <span id="imageType" class="hidden"></span>
+                <span id="currentIndex" class="hidden"></span>
+
+                <div class="w-px h-4 bg-slate-700/50"></div>
+
+                <!-- Background Toggle (MIDDLE) -->
+                <button onclick="toggleBackgroundMode()" id="bgToggleBtn"
+                    class="flex items-center gap-1.5 text-slate-400 hover:text-white px-2 py-1 hover:bg-slate-700 rounded-full transition-colors group-hover:text-slate-300"
+                    title="Đổi nền (Đen/Trắng/Caro)">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <rect x="3" y="3" width="7" height="7" stroke-width="2"></rect>
+                        <rect x="14" y="14" width="7" height="7" stroke-width="2"></rect>
+                        <rect x="14" y="3" width="7" height="7" stroke-width="2" fill="currentColor"></rect>
+                        <rect x="3" y="14" width="7" height="7" stroke-width="2" fill="currentColor"></rect>
+                    </svg>
+                    <span class="text-[10px] font-medium hidden sm:inline">NỀN</span>
+                </button>
+
+                <div class="w-px h-4 bg-slate-700/50"></div>
+
+                <!-- Zoom Controls (RIGHT) -->
+                <div class="flex items-center gap-1">
+                    <button onclick="resetZoom()"
+                        class="text-[10px] text-slate-400 hover:text-white px-2 py-1 hover:bg-slate-700 rounded-lg transition-all border border-slate-700/50 hover:border-slate-600 active:scale-95"
+                        title="Reset Zoom">FIT</button>
+                    <button onclick="zoomPreview(-0.25)"
+                        class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-all active:scale-90 active:bg-slate-600"
+                        title="Zoom Out (-)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                        </svg>
+                    </button>
+                    <span id="zoomLevel"
+                        class="text-[11px] text-slate-200 font-mono w-12 text-center font-semibold bg-slate-800/50 py-1 rounded-lg border border-slate-700/30">100%</span>
+                    <button onclick="zoomPreview(0.25)"
+                        class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-all active:scale-90 active:bg-slate-600"
+                        title="Zoom In (+)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="w-px h-4 bg-slate-700/50"></div>
+
+                <!-- Compare Button -->
+                <button id="compareBtn"
+                    class="flex items-center gap-1.5 text-slate-400 hover:text-white px-2 py-1 hover:bg-slate-700 rounded-full transition-colors hidden"
+                    title="Giữ để so sánh Original vs Upscaled">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                    </svg>
+                    <span class="text-[10px] font-bold uppercase tracking-wider">Compare</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Resize Handle 2 (Right) -->
+        <div class="resize-handle" id="resizeHandleRight" data-target="rightSidebar"
+            style="width: 8px; cursor: col-resize; background: rgba(100, 116, 139, 0.4); flex-shrink: 0; transition: background 0.15s;">
+        </div>
+
+        <!-- Sidebar Right -->
+        <aside id="rightSidebar" class="bg-slate-900 border-l border-slate-800 flex flex-col shrink-0 z-10 shadow-xl"
+            style="width: 320px; min-width: 280px; max-width: 500px;">
+
+            <!-- Step Indicator (Improved Contrast + Per-Image Progress) -->
+            <div class="px-3 py-2.5 border-b border-slate-700 bg-gradient-to-r from-slate-900 to-slate-800">
+                <!-- Image Progress Counter -->
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span id="currentFileName" class="text-[11px] font-medium text-white max-w-[150px] truncate"
+                            title="">
+                            No file selected
+                        </span>
+                        <span id="currentFileFormat"
+                            class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-600/30 text-blue-300 border border-blue-500/30">
+                            --
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] text-slate-400">Ảnh</span>
+                        <span id="currentImageIndex" class="text-[11px] font-bold text-yellow-400">0</span>
+                        <span class="text-[10px] text-slate-500">/</span>
+                        <span id="totalImageCount" class="text-[11px] font-medium text-slate-300">0</span>
+                    </div>
+                </div>
+
+                <!-- Step Progress -->
+                <div class="flex items-center justify-center gap-2">
+                    <!-- Step 1: Upload -->
+                    <div id="step1" class="flex items-center gap-1.5 step-item" data-step="1">
+                        <div
+                            class="w-5 h-5 rounded-full border-2 border-green-500 bg-green-500/20 flex items-center justify-center text-[9px] font-bold text-green-400 step-circle">
+                            <svg class="w-3 h-3 step-check" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-[10px] font-semibold text-green-400">Upload</span>
+                    </div>
+                    <div class="w-6 h-0.5 bg-slate-600 rounded"></div>
+
+                    <!-- Step 2: Analyze -->
+                    <div id="step2" class="flex items-center gap-1.5 step-item opacity-60" data-step="2">
+                        <div
+                            class="w-5 h-5 rounded-full border-2 border-slate-500 flex items-center justify-center text-[9px] font-bold text-slate-400 step-circle">
+                            <span class="step-number">2</span>
+                            <svg class="w-3 h-3 hidden step-check" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400">Meta</span>
+                    </div>
+                    <div class="w-6 h-0.5 bg-slate-600 rounded"></div>
+
+                    <!-- Step 3: Export -->
+                    <div id="step3" class="flex items-center gap-1.5 step-item opacity-60" data-step="3">
+                        <div
+                            class="w-5 h-5 rounded-full border-2 border-slate-500 flex items-center justify-center text-[9px] font-bold text-slate-400 step-circle">
+                            <span class="step-number">3</span>
+                            <svg class="w-3 h-3 hidden step-check" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-[10px] font-semibold text-slate-400">Export</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACCORDION CONTENT -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar bg-slate-900/50">
+
+                <!-- SECTION 1: UPSCAYL ENGINE -->
+                <div class="border-b border-slate-800">
+                    <button onclick="toggleAccordion('upscaylSection')"
+                        class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800 transition-colors group">
+                        <span
+                            class="text-[11px] font-bold text-slate-300 group-hover:text-purple-400 uppercase tracking-wider flex items-center gap-2 transition-colors">
+                            <span
+                                class="w-2 h-2 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]"></span>
+                            Upscayl Engine
+                        </span>
+                        <svg id="arrow-upscaylSection" class="w-4 h-4 text-slate-500 transition-transform duration-200"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <!-- Content -->
+                    <div id="upscaylSection" class="hidden bg-slate-900/30 border-t border-slate-800/50">
+                        <div class="p-4 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-400">Enable Upscaling</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="upscaleToggle" class="sr-only peer">
+                                    <div
+                                        class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600">
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="col-span-2">
+                                    <label
+                                        class="text-[10px] text-slate-500 uppercase font-bold mb-1 block">Model</label>
+                                    <select id="upscaleModel"
+                                        class="w-full bg-slate-950 border border-slate-700 text-xs text-white rounded px-2 py-2 outline-none focus:border-purple-500 transition-colors">
+                                        <option value="upscayl-standard-4x">Upscayl Standard</option>
+                                        <option value="ultrasharp-4x">Ultra Sharp</option>
+                                        <option value="remacri-4x">Remacri</option>
+                                        <option value="ultramix-balanced-4x">Ultramix Balanced</option>
+                                        <option value="upscayl-lite-4x">Upscayl Lite (Fast)</option>
+                                        <option value="digital-art-4x">Digital Art</option>
+                                        <option value="high-fidelity-4x">High Fidelity</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-2">
+                                    <label
+                                        class="text-[10px] text-slate-500 uppercase font-bold mb-1 block">Scale</label>
+                                    <select id="upscaleMode"
+                                        class="w-full bg-slate-950 border border-slate-700 text-xs text-white rounded px-2 py-2 outline-none focus:border-purple-500 transition-colors">
+                                        <option value="1x">1x (Enhance)</option>
+                                        <option value="2x">2x</option>
+                                        <option value="4x">4x</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button id="upscaylPreviewBtn"
+                                class="w-full bg-slate-800 hover:bg-slate-700 text-purple-400 hover:text-purple-300 border border-purple-500/30 hover:border-purple-500/50 font-bold text-xs py-2.5 rounded transition-all flex items-center justify-center gap-2 group">
+                                <span class="group-hover:scale-110 transition-transform">⚡</span> Preview Upscale
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: AI GENERATOR -->
+                <div class="border-b border-slate-800">
+                    <button onclick="toggleAccordion('aiSection')"
+                        class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800 transition-colors group">
+                        <span
+                            class="text-[11px] font-bold text-slate-300 group-hover:text-yellow-400 uppercase tracking-wider flex items-center gap-2 transition-colors">
+                            <span
+                                class="w-2 h-2 rounded-full bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.5)]"></span>
+                            AI Generator
+                        </span>
+                        <svg id="arrow-aiSection" class="w-4 h-4 text-slate-500 transition-transform duration-200"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <!-- Content -->
+                    <div id="aiSection" class="hidden bg-slate-900/30 border-t border-slate-800/50">
+                        <div class="p-4 space-y-3">
+                            <div>
+                                <label class="text-[10px] text-slate-500 uppercase font-bold mb-1 block">Product
+                                    Name</label>
+                                <input type="text" id="productName" placeholder="Nhập tên sản phẩm..."
+                                    class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-xs focus:border-yellow-400 focus:outline-none placeholder-slate-600 text-white transition-colors">
+                            </div>
+                            <button id="generateMetadata"
+                                class="w-full bg-yellow-500/90 hover:bg-yellow-400 text-black font-bold text-xs py-2.5 rounded transition-all shadow-lg shadow-yellow-500/10 active:scale-95 flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                                    </path>
+                                </svg>
+                                Phân tích & Tạo Metadata
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: METADATA FIELDS (Default Open) -->
+                <div class="border-b border-slate-800">
+                    <button onclick="toggleAccordion('metadataSection')"
+                        class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800 transition-colors group">
+                        <span
+                            class="text-[11px] font-bold text-slate-300 group-hover:text-blue-400 uppercase tracking-wider flex items-center gap-2 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></span>
+                            Metadata
+                        </span>
+                        <svg id="arrow-metadataSection"
+                            class="w-4 h-4 text-slate-500 transition-transform duration-200 rotate-180" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <!-- Content (Block = Open) -->
+                    <div id="metadataSection" class="block bg-slate-900/30 border-t border-slate-800/50">
+                        <div class="p-4 space-y-4">
+                            <div class="space-y-1">
+                                <label class="text-[10px] text-slate-500 uppercase font-bold">Title (Tiêu đề)</label>
+                                <input type="text" id="generatedTitle" placeholder="Tiêu đề..." autocomplete="off"
+                                    class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none transition-colors">
+                            </div>
+
+                            <div class="space-y-1">
+                                <label class="text-[10px] text-slate-500 uppercase font-bold">Keywords</label>
+                                <textarea id="generatedKeywords" rows="3" placeholder="Keywords..." autocomplete="off"
+                                    class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none resize-none leading-relaxed custom-scrollbar"></textarea>
+                            </div>
+
+                            <div class="space-y-1">
+                                <label class="text-[10px] text-slate-500 uppercase font-bold">Description</label>
+                                <textarea id="generatedDescription" rows="5" placeholder="Mô tả..." autocomplete="off"
+                                    class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none resize-none leading-relaxed custom-scrollbar"></textarea>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="grid grid-cols-2 gap-2 pt-2">
+                                <button id="clearMetadata"
+                                    class="flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-slate-800 hover:bg-red-900/30 border border-slate-700 hover:border-red-800 text-slate-400 hover:text-red-400 transition-all text-[10px] font-bold uppercase">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                        </path>
+                                    </svg>
+                                    Clear
+                                </button>
+                                <button id="applyToAll"
+                                    class="flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-slate-800 hover:bg-blue-900/30 border border-slate-700 hover:border-blue-800 text-slate-400 hover:text-blue-400 transition-all text-[10px] font-bold uppercase">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                                    </svg>
+                                    Apply All
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden fields required by app.js -->
+                <input type="hidden" id="generatedSubject">
+                <input type="hidden" id="generatedAuthor">
+                <input type="hidden" id="generatedCopyright">
+                <input type="hidden" id="generatedFilename">
+
+            </div>
+
+            <!-- STICKY FOOTER: Export Config -->
+            <div class="p-4 bg-slate-900 border-t border-slate-800 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] z-20">
+                <div class="mb-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex-1">
+                            <label class="text-[10px] text-slate-500 mb-0.5 block uppercase font-bold">Base Name</label>
+                            <input type="text" id="batchBasename" placeholder="ten-san-pham-seo"
+                                class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-blue-400 font-mono focus:border-blue-500 outline-none">
+                        </div>
+                        <div class="w-20">
+                            <label class="text-[10px] text-slate-500 mb-0.5 block uppercase font-bold">Format</label>
+                            <select id="outputFormat"
+                                class="w-full bg-slate-950 border border-slate-700 text-xs text-white rounded px-1 py-1.5 outline-none">
+                                <option value="webp">WebP</option>
+                                <option value="jpg">JPG</option>
+                                <option value="png">PNG</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="startNumber" value="1">
+                    <div id="filenamePreview" class="hidden"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button id="applyMetadata"
+                        class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all hover:text-white"
+                        title="Tải ảnh hiện tại">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Save File
+                    </button>
+                    <button id="downloadAllZip"
+                        class="flex-[1.5] bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-lg shadow-lg shadow-blue-600/20 text-xs flex items-center justify-center gap-2 transition-transform active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        Download ZIP
+                    </button>
+                </div>
+
+                <!-- Progress Bar (Hidden) -->
+                <div id="progressSection" class="mt-2 hidden">
+                    <div class="h-1 w-full bg-slate-800 rounded overflow-hidden">
+                        <div id="progressFill" class="h-full bg-blue-500 w-0 transition-all duration-300"></div>
+                    </div>
+                    <div id="progressText" class="text-[10px] text-center text-slate-500 mt-1">Downloading...</div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+    <!-- End Editor Section -->
+
+
+
+    <!-- Modals / Toasts -->
+    <div id="loadingOverlay"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+    </div>
+
+
+    <!-- Settings Modal -->
+    <div id="settingsModal"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900 border border-slate-700/50 rounded-2xl shadow-2xl w-[400px] transform scale-95 transition-transform duration-300"
+            id="settingsModalContent">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-slate-800/50 flex items-center justify-between">
+                <h3 class="font-bold text-white text-lg font-['Inter']">Cài đặt</h3>
+                <button onclick="toggleSettingsModal()"
+                    class="text-slate-400 hover:text-white transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 space-y-5">
+                <!-- AI Model -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Mô hình
+                        AI</label>
+                    <div class="relative">
+                        <select id="modelSelect"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none appearance-none cursor-pointer hover:border-slate-700 transition-colors">
+                            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Recommended)</option>
+                            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (Fast)</option>
+                        </select>
+                        <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Key -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Gemini API
+                        Key</label>
+                    <div class="relative group">
+                        <input type="password" id="apiKeyInput" placeholder="Nhập khóa API..."
+                            class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-10 pr-10 py-2.5 text-sm text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none placeholder-slate-600 transition-all font-mono">
+                        <div class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11.536 12.464a1.992 1.992 0 00-.536 1.414V16a2 2 0 01-2 2h-1a2 2 0 01-2-2v-1.586a1.992 1.992 0 00-.586-1.414l-2.05-2.05a2 2 0 01-.293-.36-5.003 5.003 0 015.34-7.586c.277-.185.558-.33.82-.452A2 2 0 0115 7z">
+                                </path>
+                            </svg>
+                        </div>
+                        <button id="toggleApiKey"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors p-1 rounded-md hover:bg-slate-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <!-- Disconnect Button -->
+                    <button onclick="disconnectApiKey()"
+                        class="w-full mt-2 px-3 py-2 text-xs font-medium text-red-400 hover:text-red-300 bg-red-900/20 hover:bg-red-900/30 border border-red-500/30 rounded-lg transition-all flex items-center justify-center gap-2">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                            </path>
+                        </svg>
+                        Ngắt kết nối API
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-5 py-4 bg-slate-950/50 border-t border-slate-800/50 flex justify-end gap-3">
+                <button onclick="toggleSettingsModal()"
+                    class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition-colors hover:bg-slate-800 rounded-lg">Đóng</button>
+                <button onclick="saveSettings()"
+                    class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-lg text-sm font-medium transition-all shadow-lg hover:shadow-blue-500/25 active:scale-95 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                        </path>
+                    </svg>
+                    Lưu cài đặt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Badges for JS Logic (Hidden) -->
+    <span id="existingBadge" class="hidden"></span>
+    <span id="generatedBadge" class="hidden"></span>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <!-- <script src="xmp-template.js"></script> -->
+    <script src="xmp-parser.js"></script>
+    <!-- <script src="browser-entry.js"></script> -->
+    <script src="bundle.js"></script>
+    <script type="module" src="main.js"></script>
+    <footer class="h-6 bg-slate-950 border-t border-slate-800 flex items-center px-3 justify-between shrink-0 z-50">
+        <div id="statusMessage" class="text-[10px] text-slate-400 truncate flex-1 mr-4 font-mono">
+            Ready
+        </div>
+        <div class="text-[10px] text-slate-600 shrink-0">
+            Powered by <b>Gono Meta Studio</b> & Akia Tech
+        </div>
+    </footer>
+
+
+</body>
+
+</html>

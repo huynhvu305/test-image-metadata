@@ -1,0 +1,67 @@
+{
+	"type": "module",
+	"name": "image-metadata-editor",
+	"version": "2023.2.0",
+	"description": "image-metadata-editor package is a versatile and cross-compatible tool for reading and writing metadata in various image formats. Interact with the metadata stored within images, including EXIF (Exchangeable Image File Format) data, XMP (Extensible Metadata Platform) information, and tEXt chunks in PNGs ",
+	"module": "dist/index.js",
+	"main": "dist/commonjs/index.js",
+	"exports": {
+		".": {
+			"import": "./dist/index.js",
+			"require": "./dist/commonjs/index.js"
+		},
+		"./src/index.ts": "./dist/index.js"
+	},
+	"scripts": {
+		"start": "node src/server/app.js",
+		"clean": "rimraf dist",
+		"build": "npm run clean && npx tsc && npx tsc -p tsconfig.commonjs.json",
+		"test": "npm run build && npx mocha && python3 ./getmeta.py",
+		"test-win": "npm run build && npx mocha && py ./getmeta.py",
+		"docs": " npx typedoc --readme none --plugin typedoc-plugin-markdown --out documentation/reference src/*.ts",
+		"prepublish": "npm run build && npm run docs"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/FredHappyface/image-metadata-editor.git"
+	},
+	"keywords": [
+		"image-metadata-editor",
+		"reading",
+		"writing",
+		"metadata",
+		"image",
+		"EXIF",
+		"XMP",
+		"tEXt",
+		"PNGs"
+	],
+	"author": "FredHappyface",
+	"license": "MIT",
+	"bugs": {
+		"url": "https://github.com/FredHappyface/image-metadata-editor/issues"
+	},
+	"homepage": "https://github.com/FredHappyface/image-metadata-editor#readme",
+	"devDependencies": {
+		"@types/pako": "^2.0.2",
+		"chai": "^4.3.10",
+		"rimraf": "^5.0.5",
+		"typedoc": "^0.25.2",
+		"typedoc-plugin-markdown": "^3.16.0",
+		"typescript": "^5.2.2"
+	},
+	"dependencies": {
+		"cors": "^2.8.5",
+		"crc-32": "^1.2.2",
+		"dotenv": "^17.2.3",
+		"exiftool-vendored": "^34.3.0",
+		"express": "^5.2.1",
+		"fast-xml-parser": "^4.3.2",
+		"formidable": "^3.5.4",
+		"pako": "^2.1.0",
+		"sharp": "^0.34.5"
+	},
+	"engines": {
+		"node": ">=12"
+	}
+}
